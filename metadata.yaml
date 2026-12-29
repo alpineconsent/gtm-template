@@ -1,0 +1,5 @@
+homepage: "https://alpineconsent.com"
+documentation: "https://github.com/alpineconsent/gtm-template#readme"
+versions:
+  - sha: 8bd4a3453bfecfb6fc63f5e48e1faa3981b9c4aa
+    changeNotes: Initial release.
