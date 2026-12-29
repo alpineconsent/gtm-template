@@ -1,0 +1,33 @@
+scenarios:
+- name: New visitor - everything denied, banner loaded with the site key
+  code: |-
+    mockObject('localStorage', {getItem: () => null});
+    mock('injectScript', (url, onSuccess) => {
+      assertThat(url).isEqualTo('https://api.alpineconsent.com/js/site-loader.js?siteKey=abc');
+      onSuccess();
+    });
+    mock('setDefaultConsentState', (state) => {
+      assertThat(state.ad_storage).isEqualTo('denied');
+      assertThat(state.ad_user_data).isEqualTo('denied');
+      assertThat(state.ad_personalization).isEqualTo('denied');
+      assertThat(state.analytics_storage).isEqualTo('denied');
+    });
+    runCode({siteKey: 'abc'});
+    assertApi('setDefaultConsentState').wasCalled();
+    assertApi('updateConsentState').wasNotCalled();
+    assertApi('gtmOnSuccess').wasCalled();
+- name: Returning visitor - stored choice is applied at once
+  code: |-
+    mockObject('localStorage', {getItem: () => '{"version":1,"consent":{"statistics":true,"marketing":false}}'});
+    mock('updateConsentState', (state) => {
+      assertThat(state.analytics_storage).isEqualTo('granted');
+      assertThat(state.ad_storage).isEqualTo('denied');
+    });
+    runCode({});
+    assertApi('updateConsentState').wasCalled();
+- name: No site key - no script is loaded
+  code: |-
+    mockObject('localStorage', {getItem: () => null});
+    runCode({});
+    assertApi('injectScript').wasNotCalled();
+    assertApi('gtmOnSuccess').wasCalled();
